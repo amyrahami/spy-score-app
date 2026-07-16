@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>特務排行榜 · MISSION LEADERBOARD</title>
+<title>特務任務面板 · MISSION PANEL</title>
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="has-bottom-nav">
 <div class="container">
 
   <div class="hq-header">
@@ -20,27 +20,89 @@
       </svg>
     </div>
     <div class="hq-eyebrow">Classified Operation</div>
-    <h1 class="hq-title">特務排行榜</h1>
-    <div class="hq-subtitle">任務代號：<span id="session-label">default</span> ・ 情報即時更新中</div>
-    <div class="status-row">
+    <h1 class="hq-title" id="page-title">任務面板</h1>
+    <div class="hq-subtitle" id="page-subtitle">任務代號：<span id="session-label">default</span></div>
+    <div class="status-row" id="status-row" hidden>
       <span class="dot" id="status-dot"></span>
       <span id="status-text">連線中...</span>
     </div>
   </div>
 
-  <div id="empty-state" style="display:none; text-align:center; font-family:var(--font-type); color:rgba(236,227,200,0.5); padding:40px 10px;">
-    指揮官尚未建立本場任務的小隊資料，請稍候...
-  </div>
+  <!-- ============ 首頁 / 手冊 ============ -->
+  <section id="tab-home" class="tab-panel">
+    <div class="card doc-card">
+      <div class="hq-eyebrow">Mission Briefing</div>
+      <h2 class="section-title">2026 新人活力營 · 任務手冊</h2>
+      <p class="section-desc">特務養成課程正式資料，任務期間可隨時在此查閱課程議程與相關內容。</p>
+      <div class="pdf-frame-wrap">
+        <iframe src="assets/handbook-2026.pdf" title="2026新人活力營任務手冊" loading="lazy"></iframe>
+      </div>
+      <p class="hint-text">若手冊未能正常顯示，請使用下方按鈕開啟或下載。</p>
+      <div class="doc-actions">
+        <a class="btn btn-gold btn-block" href="assets/handbook-2026.pdf" target="_blank" rel="noopener">開新視窗查看手冊</a>
+        <a class="btn btn-block" href="assets/handbook-2026.pdf" download>下載 PDF</a>
+      </div>
+    </div>
+  </section>
 
-  <div class="leaderboard" id="leaderboard"></div>
+  <!-- ============ 積分排行榜 ============ -->
+  <section id="tab-leaderboard" class="tab-panel" hidden>
+    <div id="empty-state" style="display:none; text-align:center; font-family:var(--font-type); color:rgba(236,227,200,0.5); padding:40px 10px;">
+      指揮官尚未建立本場任務的小隊資料，請稍候...
+    </div>
+    <div class="leaderboard" id="leaderboard"></div>
+  </section>
 
-  <div class="footer-note">保持警戒 · 任務進行中 · 分數由指揮官即時發布</div>
+  <!-- ============ 常見 QA ============ -->
+  <section id="tab-faq" class="tab-panel" hidden>
+    <div class="card doc-card">
+      <div class="hq-eyebrow">Field Manual · Q&amp;A</div>
+      <h2 class="section-title">常見問題</h2>
+      <div id="faq-list"></div>
+    </div>
+  </section>
+
+  <!-- ============ 教室路線 ============ -->
+  <section id="tab-route" class="tab-panel" hidden>
+    <div class="card doc-card">
+      <div class="hq-eyebrow">Route Intelligence</div>
+      <h2 class="section-title">立德 3F 訓練教室 · 路線說明</h2>
+      <div id="route-list"></div>
+    </div>
+  </section>
+
+  <div class="footer-note">保持警戒 · 任務進行中</div>
 </div>
+
+<nav class="bottom-nav" id="bottom-nav">
+  <button class="nav-btn active" data-tab="home" aria-label="首頁">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 3.5l8 7"/><path d="M6 9.5V20a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V9.5"/><path d="M9.5 21v-6a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6"/></svg>
+    <span>首頁</span>
+    <i class="nav-dot"></i>
+  </button>
+  <button class="nav-btn" data-tab="leaderboard" aria-label="積分排行榜">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v3.5a5 5 0 0 1-10 0V4Z"/><path d="M7 5.5H4.8A1.8 1.8 0 0 0 3 7.3a3.2 3.2 0 0 0 3.2 3.2H7"/><path d="M17 5.5h2.2A1.8 1.8 0 0 1 21 7.3a3.2 3.2 0 0 1-3.2 3.2H17"/><path d="M12 12.5v3.5"/><path d="M8.5 20h7"/><path d="M9.3 20c0-2.1 1-3.5 2.7-3.5s2.7 1.4 2.7 3.5"/></svg>
+    <span>排行榜</span>
+    <i class="nav-dot"></i>
+  </button>
+  <button class="nav-btn" data-tab="faq" aria-label="常見問答">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.3 9.4a2.8 2.8 0 1 1 4 2.6c-.8.5-1.3 1-1.3 2.1"/><path d="M12 17.2h.01"/></svg>
+    <span>常見QA</span>
+    <i class="nav-dot"></i>
+  </button>
+  <button class="nav-btn" data-tab="route" aria-label="教室路線">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-6-6.5-11A6.5 6.5 0 0 1 12 3.5 6.5 6.5 0 0 1 18.5 10c0 5-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.2"/></svg>
+    <span>教室路線</span>
+    <i class="nav-dot"></i>
+  </button>
+</nav>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="common.js"></script>
+<script src="content-data.js"></script>
 <script src="leaderboard.js"></script>
+<script src="panel.js"></script>
 </body>
 </html>
