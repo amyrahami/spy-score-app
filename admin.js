@@ -110,7 +110,9 @@
     const grid = document.getElementById("groups-grid");
     grid.innerHTML = groups.map((g) => `
       <div class="group-card" data-id="${g.id}">
-        <button class="icon-btn" style="position:absolute; top:10px; right:10px;" data-action="delete" data-id="${g.id}" title="移除小隊" aria-label="移除小隊">&#10005;</button>
+        <button class="icon-btn" style="position:absolute; top:10px; right:10px;" data-action="delete" data-id="${g.id}" title="移除小隊" aria-label="移除小隊">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M7 7l1 12.5A1.5 1.5 0 0 0 9.5 21h5a1.5 1.5 0 0 0 1.5-1.5L17 7"/><path d="M10 11v6M14 11v6"/></svg>
+        </button>
         <div class="top-row">
           <div style="flex:1;">
             <div class="codename-tag">${escapeHtml(g.codename || "")}</div>
@@ -120,8 +122,14 @@
         <div class="score-display">${g.score || 0}</div>
         <div class="roll-flash" data-flash="${g.id}"></div>
         <div class="action-row">
-          <button class="btn btn-gold" data-action="tap" data-id="${g.id}">蓋章 +1</button>
-          <button class="btn" data-action="dice" data-id="${g.id}">擲骰行動</button>
+          <button class="btn btn-gold" data-action="tap" data-id="${g.id}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+            加分
+          </button>
+          <button class="btn" data-action="dice" data-id="${g.id}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="8" cy="8" r="1" fill="currentColor" stroke="none"/><circle cx="16" cy="8" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="8" cy="16" r="1" fill="currentColor" stroke="none"/><circle cx="16" cy="16" r="1" fill="currentColor" stroke="none"/></svg>
+            隨機給分
+          </button>
         </div>
       </div>
     `).join("");
@@ -186,7 +194,7 @@
     const entries = Object.values(data).sort((a, b) => b.ts - a.ts);
     const listEl = document.getElementById("log-list");
     listEl.innerHTML = entries.map((e) => {
-      const label = e.type === "dice" ? `擲骰 +${e.delta}` : `蓋章 +${e.delta}`;
+      const label = e.type === "dice" ? `隨機給分 +${e.delta}` : `加分 +${e.delta}`;
       return `<div class="log-item"><span>${escapeHtml(e.name)} · ${label}</span><span class="t">${formatTime(e.ts)}</span></div>`;
     }).join("") || '<div class="log-item"><span>尚無行動紀錄</span></div>';
   }

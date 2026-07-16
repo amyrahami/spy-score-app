@@ -1,0 +1,18 @@
+{
+  "rules": {
+    "sessions": {
+      "$sessionId": {
+        ".read": true,
+        ".write": true,
+        "groups": {
+          "$groupId": {
+            ".validate": "newData.hasChildren(['name', 'score'])",
+            "score": {
+              ".validate": "newData.isNumber()"
+            }
+          }
+        }
+      }
+    }
+  }
+}

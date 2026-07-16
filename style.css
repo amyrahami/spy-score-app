@@ -99,18 +99,27 @@ a { color: var(--gold-bright); text-decoration: none; }
   position: absolute;
   top: 14px;
   right: 8px;
-  border: 3px solid var(--red-bright);
+  border: 1.5px solid var(--red-bright);
   color: var(--red-text);
   font-family: var(--font-type);
   font-weight: 700;
-  font-size: 13px;
-  letter-spacing: 2px;
-  padding: 4px 10px;
-  border-radius: 4px;
-  transform: rotate(-8deg);
-  opacity: 0.85;
+  font-size: 12.5px;
+  letter-spacing: 2.5px;
+  padding: 6px 13px;
+  border-radius: 2px;
+  transform: rotate(-6deg);
+  opacity: 0.8;
   text-transform: uppercase;
-  background: rgba(139,30,30,0.08);
+  background: rgba(139,30,30,0.06);
+}
+
+.stamp::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 1px solid var(--red-bright);
+  border-radius: 1px;
+  opacity: 0.75;
 }
 
 @media (max-width: 560px) {
@@ -216,9 +225,21 @@ a { color: var(--gold-bright); text-decoration: none; }
   cursor: pointer;
   text-transform: uppercase;
   transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
 }
 .btn:hover { background: rgba(212,175,55,0.12); }
 .btn:active { transform: scale(0.96); }
+.btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+.btn-quiet {
+  text-transform: none;
+  letter-spacing: 0;
+  font-family: var(--font-body);
+  font-weight: 500;
+}
 
 .btn-gold {
   background: var(--gold);
@@ -313,6 +334,7 @@ a { color: var(--gold-bright); text-decoration: none; }
   justify-content: center;
 }
 .icon-btn:hover { color: var(--red-text); background: rgba(224,106,106,0.12); }
+.icon-btn svg { width: 16px; height: 16px; }
 
 .roll-flash {
   position: absolute;
@@ -347,6 +369,7 @@ a { color: var(--gold-bright); text-decoration: none; }
   font-size: 12px;
   color: rgba(236,227,200,0.6);
 }
+.toolbar .field svg { width: 14px; height: 14px; flex-shrink: 0; color: var(--gold-dim); }
 
 .toolbar select, .toolbar input[type=text] {
   background: var(--ink-navy-2);
@@ -472,3 +495,212 @@ a { color: var(--gold-bright); text-decoration: none; }
   letter-spacing: 0.5px;
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ---------- 底部導覽列 ---------- */
+body.has-bottom-nav { padding-bottom: 76px; }
+
+.bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  background: var(--ink-navy);
+  border-top: 1px solid rgba(212,175,55,0.25);
+  z-index: 400;
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+
+.nav-btn {
+  flex: 1;
+  background: none;
+  border: none;
+  color: rgba(236,227,200,0.55);
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  padding: 9px 4px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  position: relative;
+  transition: color 0.15s ease;
+}
+
+.nav-btn svg { width: 20px; height: 20px; }
+
+.nav-btn.active { color: var(--gold-bright); }
+
+.nav-dot {
+  position: absolute;
+  bottom: 3px;
+  width: 3.5px;
+  height: 3.5px;
+  border-radius: 50%;
+  background: transparent;
+  transition: background 0.15s ease;
+}
+.nav-btn.active .nav-dot { background: var(--gold-bright); }
+
+/* ---------- 分頁內容區塊 ---------- */
+.tab-panel[hidden] { display: none; }
+
+.doc-card { padding: 20px; }
+
+.section-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 22px;
+  letter-spacing: 0.5px;
+  margin: 6px 0 8px;
+  color: var(--paper);
+}
+
+.section-desc {
+  font-size: 14px;
+  color: rgba(236,227,200,0.75);
+  line-height: 1.6;
+  margin: 0 0 16px;
+}
+
+.hint-text {
+  font-family: var(--font-type);
+  font-size: 11.5px;
+  color: rgba(236,227,200,0.55);
+  text-align: center;
+  margin: 10px 0 14px;
+}
+
+.pdf-frame-wrap {
+  background: #fff;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid rgba(212,175,55,0.3);
+}
+
+.pdf-frame-wrap iframe {
+  width: 100%;
+  height: 60vh;
+  min-height: 380px;
+  border: none;
+  display: block;
+}
+
+.doc-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.placeholder-note {
+  font-family: var(--font-type);
+  font-size: 13px;
+  color: rgba(236,227,200,0.6);
+  text-align: center;
+  padding: 30px 10px;
+  border: 1px dashed rgba(212,175,55,0.3);
+  border-radius: 6px;
+}
+
+.notice-box {
+  background: rgba(212,175,55,0.12);
+  border-left: 3px solid var(--gold);
+  border-radius: 4px;
+  padding: 12px 14px;
+  font-size: 13px;
+  color: var(--gold-bright);
+  line-height: 1.6;
+  margin-bottom: 16px;
+}
+
+/* ---------- 常見問題 (FAQ) ---------- */
+.faq-item {
+  border-bottom: 1px solid rgba(212,175,55,0.18);
+}
+
+.faq-q {
+  width: 100%;
+  background: none;
+  border: none;
+  color: var(--paper);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 500;
+  text-align: left;
+  padding: 14px 4px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.faq-caret {
+  color: var(--gold-bright);
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+}
+.faq-q.open .faq-caret { transform: rotate(180deg); }
+
+.faq-a {
+  max-height: 0;
+  overflow: hidden;
+  font-size: 13.5px;
+  color: rgba(236,227,200,0.75);
+  line-height: 1.7;
+  padding: 0 4px;
+  transition: max-height 0.25s ease, padding 0.25s ease;
+}
+.faq-a.open {
+  max-height: 480px;
+  padding: 0 4px 16px;
+}
+
+/* ---------- 教室路線 ---------- */
+.route-step {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(212,175,55,0.18);
+}
+.route-step:last-child { border-bottom: none; }
+
+.route-step-num {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(212,175,55,0.15);
+  border: 1px solid var(--gold-dim);
+  color: var(--gold-bright);
+  font-family: var(--font-display);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+
+.route-step-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--paper);
+  margin-bottom: 4px;
+}
+
+.route-step-desc {
+  font-size: 13.5px;
+  color: rgba(236,227,200,0.75);
+  line-height: 1.6;
+}
+
+.route-step-img {
+  width: 100%;
+  border-radius: 6px;
+  margin-top: 10px;
+  border: 1px solid rgba(212,175,55,0.25);
+}
