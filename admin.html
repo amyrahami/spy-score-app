@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>指揮官控制台 · COMMAND CONSOLE</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="gate-overlay" class="gate-overlay" style="display:none;">
+  <form id="gate-form" class="gate-box">
+    <div class="hq-eyebrow">Authorization Required</div>
+    <h2 class="hq-title" style="font-size:22px;">身份驗證</h2>
+    <input id="gate-input" type="password" inputmode="numeric" placeholder="輸入通關密碼" autocomplete="off" />
+    <div id="gate-error" class="gate-error"></div>
+    <button type="submit" class="btn btn-gold btn-block">進入指揮中心</button>
+  </form>
+</div>
+
+<div class="container">
+
+  <div class="hq-header">
+    <div class="stamp">Top Secret</div>
+    <div class="hq-eyebrow">Command Center</div>
+    <h1 class="hq-title">指揮官控制台</h1>
+    <div class="hq-subtitle">操作各小隊的情報積分</div>
+    <div class="status-row">
+      <span class="dot" id="status-dot"></span>
+      <span id="status-text">連線中...</span>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="field">
+      任務代號
+      <input type="text" id="session-input" style="width:120px;">
+      <button class="btn btn-sm" id="session-apply">套用</button>
+    </div>
+    <div class="field">
+      擲骰上限
+      <select id="dice-max-select">
+        <option value="6">1 ~ 6</option>
+        <option value="10">1 ~ 10</option>
+        <option value="12">1 ~ 12</option>
+        <option value="20">1 ~ 20</option>
+      </select>
+    </div>
+    <div class="field">
+      <button class="btn btn-sm" id="add-group-btn">+ 新增小隊</button>
+      <button class="btn btn-sm" id="undo-btn">撤銷上一步</button>
+      <button class="btn btn-sm btn-red" id="reset-all-btn">全部歸零</button>
+      <button class="btn btn-sm btn-gold" id="qr-btn">學員 QR Code</button>
+    </div>
+  </div>
+
+  <div class="grid" id="groups-grid"></div>
+
+  <div class="log-panel card">
+    <div class="hq-eyebrow" style="margin-bottom:10px;">Activity Log · 最近行動</div>
+    <div class="log-list" id="log-list"></div>
+  </div>
+
+  <div class="footer-note">通訊已加密 · 僅供指揮官使用</div>
+</div>
+
+<div class="modal-backdrop" id="qr-backdrop">
+  <div class="modal-box">
+    <button class="modal-close" id="modal-close" aria-label="關閉">&#10005;</button>
+    <h3>學員任務連結</h3>
+    <div id="qr-canvas-wrap"></div>
+    <div class="link-box" id="student-link"></div>
+    <button class="btn btn-sm" id="copy-link-btn" style="border-color:#8b6b1f; color:#5a4413;">複製連結</button>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script src="firebase-config.js"></script>
+<script src="common.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
