@@ -19,7 +19,7 @@ const firebaseConfig = {
 // 講師控制台的通關密碼(進入 admin.html 時需要輸入)。
 // 這只是「前端擋一下」，不是真正的資料庫安全機制，
 // 請務必也設定好 database.rules.json，見 README。
-const ADMIN_PASSCODE = "007007";
+const ADMIN_PASSCODE = "1234";
 
 // 骰子預設可選的點數上限（按「隨機給分」時，會從 1 ~ 這個數字之間隨機給分）
 const DEFAULT_DICE_MAX = 6;
