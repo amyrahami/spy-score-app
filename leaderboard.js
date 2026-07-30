@@ -13,8 +13,11 @@
     return;
   }
 
+  const LOCK_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+
   const db = initFirebase();
   const groupsRef = db.ref(`sessions/${sessionId}/groups`);
+  const metaRef = db.ref(`sessions/${sessionId}/meta`);
   const connectedRef = db.ref(".info/connected");
 
   const dotEl = document.getElementById("status-dot");
@@ -27,11 +30,14 @@
   });
 
   let prevScores = {};
+  let scoreHidden = false;
+  let lastData = null;
   const listEl = document.getElementById("leaderboard");
   const emptyEl = document.getElementById("empty-state");
+  const bannerEl = document.getElementById("hidden-banner");
 
-  groupsRef.on("value", (snap) => {
-    const data = snap.val();
+  function render() {
+    const data = lastData;
     if (!data) {
       listEl.innerHTML = "";
       emptyEl.style.display = "block";
@@ -39,20 +45,30 @@
     }
     emptyEl.style.display = "none";
 
+    if (bannerEl) bannerEl.hidden = !scoreHidden;
+
     const groups = Object.keys(data).map((id) => ({ id, ...data[id] }));
-    groups.sort((a, b) => (b.score || 0) - (a.score || 0));
+    if (scoreHidden) {
+      groups.sort((a, b) => (a.order || 0) - (b.order || 0));
+    } else {
+      groups.sort((a, b) => (b.score || 0) - (a.score || 0));
+    }
 
     listEl.innerHTML = groups.map((g, idx) => {
       const rank = idx + 1;
-      const rankClass = rank <= 3 ? `rank-${rank}` : "";
+      const rankClass = (!scoreHidden && rank <= 3) ? `rank-${rank}` : "";
       const changed = prevScores[g.id] !== undefined && prevScores[g.id] !== (g.score || 0);
+      const rankContent = scoreHidden ? LOCK_ICON : rank;
+      const scoreContent = scoreHidden
+        ? `<span class="score-classified">${LOCK_ICON}機密</span>`
+        : (g.score || 0);
       return `<div class="dossier ${rankClass} ${changed ? "flash" : ""}" data-id="${g.id}">
-        <div class="rank-num">${rank}</div>
+        <div class="rank-num">${rankContent}</div>
         <div class="group-info">
           <div class="codename">${escapeHtml(g.codename || "")}</div>
           <div class="gname">${escapeHtml(g.name || "未命名小隊")}</div>
         </div>
-        <div class="score-num">${g.score || 0}</div>
+        <div class="score-num">${scoreContent}</div>
       </div>`;
     }).join("");
 
@@ -61,5 +77,16 @@
     setTimeout(() => {
       listEl.querySelectorAll(".dossier.flash").forEach((el) => el.classList.remove("flash"));
     }, 900);
+  }
+
+  groupsRef.on("value", (snap) => {
+    lastData = snap.val();
+    render();
+  });
+
+  metaRef.on("value", (snap) => {
+    const meta = snap.val() || {};
+    scoreHidden = !!meta.scoreHidden;
+    render();
   });
 })();

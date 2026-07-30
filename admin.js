@@ -5,8 +5,12 @@
 (function () {
   const sessionId = getSessionId();
   let diceMax = DEFAULT_DICE_MAX;
+  let scoreHidden = false;
   let db, groupsRef, metaRef, logRef;
   const actionStack = []; // 本機操作紀錄，用於「撤銷上一步」
+  const quickAmounts = (typeof QUICK_ADD_AMOUNTS !== "undefined" && QUICK_ADD_AMOUNTS.length)
+    ? QUICK_ADD_AMOUNTS
+    : [1, 5, 10, 20];
 
   // ---------- 密碼閘門 ----------
   const gateOverlay = document.getElementById("gate-overlay");
@@ -69,6 +73,9 @@
         metaRef.update({ diceMax: DEFAULT_DICE_MAX });
       }
       document.getElementById("dice-max-select").value = String(diceMax);
+
+      scoreHidden = !!(meta && meta.scoreHidden);
+      updateHideScoreUI();
     });
 
     groupsRef.once("value").then((snap) => {
@@ -90,7 +97,7 @@
       const id = groupsRef.push().key;
       updates[id] = {
         name: `第 ${i + 1} 小隊`,
-        codename: NATO[i % NATO.length],
+        codename: codenameForIndex(i),
         score: 0,
         order: i
       };
@@ -115,18 +122,25 @@
         </button>
         <div class="top-row">
           <div style="flex:1;">
-            <div class="codename-tag">${escapeHtml(g.codename || "")}</div>
+            <input class="codename-input" data-id="${g.id}" value="${escapeHtml(g.codename || "")}" placeholder="代號" maxlength="12" />
             <input class="gname-input" data-id="${g.id}" value="${escapeHtml(g.name || "")}" />
           </div>
         </div>
         <div class="score-display">${g.score || 0}</div>
         <div class="roll-flash" data-flash="${g.id}"></div>
+
+        <div class="quick-row">
+          ${quickAmounts.map((amt) => `<button class="chip" data-action="quick-add" data-amt="${amt}" data-id="${g.id}">+${amt}</button>`).join("")}
+        </div>
+
         <div class="action-row">
-          <button class="btn btn-gold" data-action="tap" data-id="${g.id}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
-            加分
-          </button>
-          <button class="btn" data-action="dice" data-id="${g.id}">
+          <div class="custom-add">
+            <input type="number" inputmode="numeric" min="1" class="custom-amt-input" data-id="${g.id}" placeholder="自訂分數" />
+            <button class="btn btn-gold btn-lg btn-icon-only" data-action="custom-add" data-id="${g.id}" title="自訂加分" aria-label="自訂加分">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+          </div>
+          <button class="btn btn-lg" data-action="dice" data-id="${g.id}">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="8" cy="8" r="1" fill="currentColor" stroke="none"/><circle cx="16" cy="8" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="8" cy="16" r="1" fill="currentColor" stroke="none"/><circle cx="16" cy="16" r="1" fill="currentColor" stroke="none"/></svg>
             隨機給分
           </button>
@@ -141,8 +155,31 @@
       });
     });
 
-    grid.querySelectorAll('[data-action="tap"]').forEach((btn) => {
-      btn.addEventListener("click", () => doScore(btn.getAttribute("data-id"), 1, "tap"));
+    grid.querySelectorAll("input.codename-input").forEach((inp) => {
+      inp.addEventListener("change", (e) => {
+        const id = e.target.getAttribute("data-id");
+        groupsRef.child(id).update({ codename: e.target.value.trim() });
+      });
+    });
+
+    grid.querySelectorAll('[data-action="quick-add"]').forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const amt = parseInt(btn.getAttribute("data-amt"), 10) || 0;
+        if (amt > 0) doScore(btn.getAttribute("data-id"), amt, "tap");
+      });
+    });
+
+    grid.querySelectorAll('[data-action="custom-add"]').forEach((btn) => {
+      btn.addEventListener("click", () => submitCustomAdd(btn.getAttribute("data-id")));
+    });
+
+    grid.querySelectorAll(".custom-amt-input").forEach((inp) => {
+      inp.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          submitCustomAdd(inp.getAttribute("data-id"));
+        }
+      });
     });
 
     grid.querySelectorAll('[data-action="dice"]').forEach((btn) => {
@@ -158,6 +195,18 @@
         }
       });
     });
+  }
+
+  function submitCustomAdd(groupId) {
+    const inp = document.querySelector(`.custom-amt-input[data-id="${groupId}"]`);
+    if (!inp) return;
+    const val = parseInt(inp.value, 10);
+    if (!val || val <= 0) {
+      showToast("請輸入大於 0 的加分數字");
+      return;
+    }
+    doScore(groupId, val, "custom");
+    inp.value = "";
   }
 
   function doScore(groupId, delta, type, extra) {
@@ -194,9 +243,21 @@
     const entries = Object.values(data).sort((a, b) => b.ts - a.ts);
     const listEl = document.getElementById("log-list");
     listEl.innerHTML = entries.map((e) => {
-      const label = e.type === "dice" ? `隨機給分 +${e.delta}` : `加分 +${e.delta}`;
+      let label;
+      if (e.type === "dice") label = `隨機給分 +${e.delta}`;
+      else if (e.type === "custom") label = `自訂加分 +${e.delta}`;
+      else label = `加分 +${e.delta}`;
       return `<div class="log-item"><span>${escapeHtml(e.name)} · ${label}</span><span class="t">${formatTime(e.ts)}</span></div>`;
     }).join("") || '<div class="log-item"><span>尚無行動紀錄</span></div>';
+  }
+
+  // ---------- 隱藏學員分數 ----------
+  function updateHideScoreUI() {
+    const btn = document.getElementById("hide-score-btn");
+    const label = document.getElementById("hide-score-label");
+    if (!btn || !label) return;
+    btn.classList.toggle("is-active", scoreHidden);
+    label.textContent = scoreHidden ? "恢復學員分數顯示" : "隱藏學員分數";
   }
 
   // ---------- 工具列 ----------
@@ -211,6 +272,13 @@
     document.getElementById("dice-max-select").addEventListener("change", (e) => {
       diceMax = parseInt(e.target.value, 10);
       metaRef.update({ diceMax });
+    });
+
+    document.getElementById("hide-score-btn").addEventListener("click", () => {
+      scoreHidden = !scoreHidden;
+      metaRef.update({ scoreHidden });
+      updateHideScoreUI();
+      showToast(scoreHidden ? "學員端分數已隱藏" : "學員端分數已恢復顯示");
     });
 
     document.getElementById("add-group-btn").addEventListener("click", () => {
@@ -252,7 +320,6 @@
     });
   }
 
-  let qrRendered = false;
   function openQrModal() {
     const link = getStudentUrlForSession(sessionId);
     document.getElementById("student-link").textContent = link;

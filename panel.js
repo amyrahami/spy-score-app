@@ -15,7 +15,14 @@
 
   function setTab(name) {
     document.querySelectorAll(".tab-panel").forEach((el) => {
-      el.hidden = el.id !== `tab-${name}`;
+      const isTarget = el.id === `tab-${name}`;
+      el.hidden = !isTarget;
+      if (isTarget) {
+        el.classList.remove("tab-anim-in");
+        // 強制重新觸發動畫（即使切回同一個分頁也會有淡入效果）
+        void el.offsetWidth;
+        el.classList.add("tab-anim-in");
+      }
     });
     document.querySelectorAll(".nav-btn").forEach((btn) => {
       btn.classList.toggle("active", btn.getAttribute("data-tab") === name);

@@ -2,17 +2,14 @@
 // 特務積分系統 · 共用工具
 // ==========================================================
 
-const NATO = [
-  "Alpha", "Bravo", "Charlie", "Delta", "Echo", "Foxtrot", "Golf", "Hotel",
-  "India", "Juliett", "Kilo", "Lima", "Mike", "November", "Oscar", "Papa",
-  "Quebec", "Romeo", "Sierra", "Tango", "Uniform", "Victor", "Whiskey",
-  "X-ray", "Yankee", "Zulu"
-];
+// 小隊代號：預設用英文字母 A、B、C...（取代原本的北約拼音），
+// 現有小隊也可以在講師控制台直接點擊代號欄位改成自己想要的名稱。
+const CODENAME_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
 function codenameForIndex(i) {
-  const letter = NATO[i % NATO.length];
-  const round = Math.floor(i / NATO.length);
-  return round === 0 ? letter : `${letter}-${round + 1}`;
+  const letter = CODENAME_LETTERS[i % CODENAME_LETTERS.length];
+  const round = Math.floor(i / CODENAME_LETTERS.length);
+  return round === 0 ? letter : `${letter}${round + 1}`;
 }
 
 function getSessionId() {

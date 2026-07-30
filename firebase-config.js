@@ -26,3 +26,7 @@ const DEFAULT_DICE_MAX = 6;
 
 // 預設小隊數量（第一次開啟某個場次、資料庫還是空的時候會自動建立）
 const DEFAULT_GROUP_COUNT = 8;
+
+// 講師控制台「快速加分」按鈕要顯示哪些數字，可依搶分活動的需求自行增減，
+// 例如活動比較刺激時可以加一個 30 或 50 進去。
+const QUICK_ADD_AMOUNTS = [1, 5, 10, 20];

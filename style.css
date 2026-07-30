@@ -704,3 +704,161 @@ body.has-bottom-nav { padding-bottom: 76px; }
   margin-top: 10px;
   border: 1px solid rgba(212,175,55,0.25);
 }
+
+/* ==========================================================
+   2026-07 優化調整
+   (1) 快速加分 / 自訂加分數字
+   (2) 小隊代號改為可編輯欄位
+   (3) 講師端「隱藏學員分數」模式
+   (4) 講師控制台加大字體與操作元件，方便辨識
+   (5) 分頁切換動效 + 手機觸控小星星特效
+   ========================================================== */
+
+/* ---- (1) 快速加分 chips ---- */
+.quick-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.chip {
+  flex: 1;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 0.5px;
+  border: 1.5px solid var(--gold-dim);
+  background: rgba(212,175,55,0.08);
+  color: var(--gold-bright);
+  padding: 10px 4px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.chip:hover { background: rgba(212,175,55,0.18); }
+.chip:active { transform: scale(0.94); background: var(--gold); color: #1a1206; }
+
+.custom-add {
+  flex: 1;
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+}
+.custom-amt-input {
+  flex: 1;
+  min-width: 0;
+  background: var(--ink-navy-2);
+  border: 1px solid rgba(212,175,55,0.35);
+  color: var(--paper);
+  font-family: var(--font-display);
+  font-size: 16px;
+  padding: 0 10px;
+  border-radius: 6px;
+  text-align: center;
+}
+.custom-amt-input::placeholder { color: rgba(236,227,200,0.4); font-family: var(--font-body); font-size: 12px; }
+.custom-amt-input:focus { outline: none; border-color: var(--gold-bright); }
+
+.btn-lg {
+  font-size: 15.5px;
+  padding: 12px 14px;
+  min-height: 46px;
+}
+.btn-icon-only { padding: 12px 14px; flex: 0 0 auto; }
+.btn-icon-only svg { width: 18px; height: 18px; }
+
+/* ---- (2) 小隊代號改為可編輯欄位 ---- */
+.group-card input.codename-input {
+  display: block;
+  background: transparent;
+  border: none;
+  border-bottom: 1px dashed rgba(212,175,55,0.3);
+  font-family: var(--font-type);
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  color: var(--gold-dim);
+  text-transform: uppercase;
+  padding: 1px 0 2px;
+  width: 100%;
+  margin-bottom: 2px;
+}
+.group-card input.codename-input:focus { outline: none; border-bottom-color: var(--gold-bright); }
+.group-card input.codename-input::placeholder { color: rgba(163,132,31,0.5); text-transform: none; letter-spacing: 0; }
+
+/* ---- (3) 講師端「隱藏學員分數」切換 ---- */
+#hide-score-btn.is-active {
+  background: var(--red-bright);
+  border-color: var(--red-bright);
+  color: #fff2f2;
+}
+
+.hidden-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(139,30,30,0.14);
+  border-left: 3px solid var(--red-bright);
+  border-radius: 4px;
+  padding: 12px 14px;
+  font-size: 13px;
+  color: var(--red-text);
+  line-height: 1.6;
+  margin-bottom: 14px;
+}
+.hidden-banner svg { flex-shrink: 0; }
+
+.score-classified {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-type);
+  font-size: 13px;
+  letter-spacing: 1px;
+  color: var(--gold-dim);
+}
+.rank-num svg { width: 18px; height: 18px; }
+
+/* ---- (4) 講師控制台加大字體與操作元件 ---- */
+.group-card .score-display {
+  font-size: 58px;
+  font-weight: 800;
+  text-shadow: 0 0 18px rgba(241,207,98,0.35);
+}
+.group-card input.gname-input {
+  font-size: 19px;
+}
+.toolbar .field {
+  font-size: 13px;
+}
+
+/* ---- (5) 分頁切換動效 ---- */
+.tab-panel.tab-anim-in { animation: tabFadeIn 0.32s ease; }
+@keyframes tabFadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.nav-btn:active { transform: scale(0.9); }
+
+/* ---- (5) 觸控小星星特效 ---- */
+.tap-spark {
+  --spark-rot: 0deg;
+  position: fixed;
+  z-index: 900;
+  pointer-events: none;
+  color: var(--gold-bright);
+  transform: translate(-50%, -50%) scale(0.4);
+  animation: tapSparkPop 0.55s ease-out forwards;
+  filter: drop-shadow(0 0 4px rgba(241,207,98,0.7));
+}
+@keyframes tapSparkPop {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.2) rotate(calc(var(--spark-rot) - 15deg)); }
+  35% { opacity: 1; transform: translate(-50%, -50%) scale(1.15) rotate(calc(var(--spark-rot) + 6deg)); }
+  100% { opacity: 0; transform: translate(-50%, -60px) scale(0.6) rotate(calc(var(--spark-rot) + 18deg)); }
+}
+
+@media (max-width: 420px) {
+  .quick-row { gap: 4px; }
+  .chip { font-size: 13px; padding: 9px 2px; }
+  .group-card .score-display { font-size: 50px; }
+}
